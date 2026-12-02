@@ -5,6 +5,7 @@ import { cell } from "@red-cup-engineering/signcell";
 import { surfaceDeclarations } from "./carrier-surface.mjs";
 import { decodePointer, estatePath, OBSERVER, pointer, testify, witnessOf } from "./observation.mjs";
 import { deriveSectionPackage, mountDeclaration } from "./package-identity.mjs";
+import { declaredStackAlternatives } from "./stack-dependencies.mjs";
 
 const GLOB = /[*?[{]/u;
 const NODE_SOURCE = /\.[cm]?[jt]s$/u;
@@ -94,6 +95,8 @@ export function packageCells({ root, dir, source, organizations }) {
       : told("scope-is-house-organization", `@${derived.organization}`, name?.split("/")[0] === `@${derived.organization}`, "/name", name),
     derived.refused ? cell(subject, "repository-url-names-folder", null)
       : told("repository-url-names-folder", derived.repository.url, url === derived.repository.url, typeof repository === "string" ? "/repository" : "/repository/url", url),
+    ...Array.from(declaredStackAlternatives(manifest), ({ field, name, provider }) =>
+      told("declares-stack-alternative", provider, true, pointer(field, name), { field, name, provider })),
     ...mountCells(root, dir, subject),
     ...targetCells(dir, manifest, told),
   ];

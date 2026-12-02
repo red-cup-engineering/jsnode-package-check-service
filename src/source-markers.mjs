@@ -1,7 +1,10 @@
 import { stripTypeScriptTypes } from "node:module";
 import { parseJavaScript, walkJavaScript } from "@red-cup-engineering/javascript-parser-service";
 import { estatePath, testify, witnessOf } from "./observation.mjs";
+import { stackImport } from "./stack-dependencies.mjs";
 
+const TYPESCRIPT = /\.[cm]?ts$/u;
+const IMPORTS = new Set(["ImportDeclaration", "ExportNamedDeclaration", "ExportAllDeclaration", "ImportExpression"]);
 const WRITES = new Set(["writeFile", "writeFileSync", "appendFile", "appendFileSync", "mkdir", "mkdirSync", "createWriteStream", "rm", "rmSync", "rename", "renameSync"]);
 const READS = new Set(["readFile", "readFileSync", "createReadStream"]);
 const ABSOLUTE = /^(?:\/home\/|\/Users\/|[A-Za-z]:\\)/u;
@@ -41,6 +44,13 @@ export function sourceMarkers(program) {
   const marks = [];
   const mark = (node, predicate, object, holds = true) => marks.push({ predicate, object, holds, start: node.start, end: node.end });
   walkJavaScript(program, (node, parent) => {
+    if (IMPORTS.has(node.type) && node.source) {
+      const ref = node.source;
+      const specifier = ref.type === "Literal" ? ref.value
+        : ref.type === "TemplateLiteral" && ref.expressions.length === 0 ? ref.quasis[0].value.cooked : null;
+      const use = typeof specifier === "string" ? stackImport(specifier) : null;
+      if (use) mark(ref, use.predicate, use.object);
+    }
     if (isProcessEnv(node)) {
       const read = parent?.type === "MemberExpression" && parent.object === node;
       const names = read ? [memberName(parent)]
@@ -83,7 +93,7 @@ export function sourceMarkers(program) {
 }
 
 function parsed(path, source) {
-  const text = /\.[cm]?ts$/u.test(path) ? stripTypeScriptTypes(source) : source;
+  const text = TYPESCRIPT.test(path) ? stripTypeScriptTypes(source) : source;
   try { return parseJavaScript(text); } catch { return parseJavaScript(text, { sourceType: "script" }); }
 }
 
@@ -92,6 +102,7 @@ export function sourceCells({ root, path, source, packageDir }) {
   const subject = `file:${rel}`;
   const witness = witnessOf(rel, source);
   const cells = packageDir === null ? [] : [testify(subject, "in-package", `pkg:${estatePath(root, packageDir)}`, true, witness("", null))];
+  if (TYPESCRIPT.test(path)) cells.push(testify(subject, "uses-typescript-source", "typescript", true, witness("", null)));
   if (source.length > PARSE_BUDGET) return [...cells, testify(subject, "parses", "javascript", null)];
   let program;
   try { program = parsed(path, source); } catch (error) {

@@ -13,7 +13,25 @@ Observes one Node.js package directory, and the JavaScript files under it, as si
 - `sourceCells({ root, path, source, packageDir })` from `./source-markers`: environment reads, absolute paths, writes, credential reads and hosts.
 - `manifestRepair`, `repositoryPlan`, `importerEdits` and `dependentManifestEdits` from `./package-repairs`: exact edits for cells settled told-false, for `computer-code-engine`'s `applyExactSourceEdits`.
 
-The `software-development` command of `software-development-engine` composes these.
+The `software-development measure` command composes these observations.
+
+## Semiotic Node.js stack observations
+
+`sourceCells` emits `imports-stack-supplier`, `imports-stack-node-module` and
+`imports-stack-alternative` for the modules named in the
+[semiotic Node.js stack article](https://github.com/red-cup-engineering/engineering-services-section/blob/main/content/text/documents/articles/teaching-articles/explanations/semiotic-node-js-stack.md).
+It reads literal import and re-export specifiers, including literal dynamic
+imports. Each import witness points to the source specifier.
+`uses-typescript-source` records the source file type, and the existing
+`reads-environment` observation records environment reads. `packageCells` separately
+emits `declares-stack-alternative` for the named packages in the four dependency
+fields, following the target name of an npm alias. Its witness identifies the
+manifest field and dependency key. The requested name is source evidence.
+The checker leaves package resolution and provenance to the package installation boundary.
+
+These are observations of source use and declarations. Use package role and the
+specific API to assess whether a replacement is appropriate. Computed imports,
+CommonJS calls and the resolved install graph are outside these observations.
 
 ## Installed service
 
