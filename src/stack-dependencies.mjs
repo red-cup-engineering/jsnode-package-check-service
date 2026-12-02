@@ -9,6 +9,7 @@ const SUPPLIERS = new Set([
   "@red-cup-engineering/signchain",
   "@red-cup-engineering/signgraph",
   "@red-cup-engineering/signcraft",
+  "@red-cup-engineering/typed-content",
   "@red-cup-engineering/semiotic-content-address-system",
   "@red-cup-engineering/json-engine",
   "@red-cup-engineering/json-schema-engineering-services-section",
