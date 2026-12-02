@@ -4,9 +4,15 @@ import { isBuiltin } from "node:module";
 // These observations count uses. Whether a use belongs in this package depends on its role.
 const ALTERNATIVES = new Set(["zod", "ajv", "yaml", "@trpc/server", "@trpc/client", "ethers", "viem", "jose"]);
 const SUPPLIERS = new Set([
+  "@red-cup-engineering/metrologic",
   "@red-cup-engineering/signcell",
+  "@red-cup-engineering/signchain",
+  "@red-cup-engineering/signgraph",
+  "@red-cup-engineering/signcraft",
   "@red-cup-engineering/semiotic-content-address-system",
   "@red-cup-engineering/json-engine",
+  "@red-cup-engineering/json-schema-engineering-services-section",
+  "@red-cup-engineering/yaml-engine",
   "@red-cup-engineering/cryptographic-computer-data-engineering-services-section",
   "@red-cup-engineering/computer-file-engineering-services-section",
 ]);
